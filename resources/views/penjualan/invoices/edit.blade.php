@@ -132,13 +132,21 @@
                         </div>
                         <div class="mb-6">
                             <div class="space-y-3">
-                                <div class="item-row grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="item-row grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     <div>
                                         <label class="block text-xs text-gray-600">{{ __('Ongkos Kirim') }}</label>
                                         <div class="mt-1 flex items-center">
                                             <span class="px-2 py-2 bg-gray-100 border border-gray-300 rounded-l">Rp</span>
                                             <input type="text" id="ongkos-kirim-display" class="w-full border-gray-300 rounded-r-md shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm" placeholder="0" autocomplete="off" value="{{ old('ongkos_kirim', $invoice->ongkos_kirim ?? '') ? number_format(old('ongkos_kirim', $invoice->ongkos_kirim), 0, ',', '.') : '' }}" />
                                             <input type="hidden" name="ongkos_kirim" id="ongkos-kirim" value="{{ old('ongkos_kirim', $invoice->ongkos_kirim ?? '') }}"/>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-gray-600">{{ __('Biaya Lainnya') }}</label>
+                                        <div class="mt-1 flex items-center">
+                                            <span class="px-2 py-2 bg-gray-100 border border-gray-300 rounded-l">Rp</span>
+                                            <input type="text" id="biaya-lainnya-display" class="w-full border-gray-300 rounded-r-md shadow-sm focus:ring-purple-500 focus:border-purple-500 sm:text-sm" placeholder="0" autocomplete="off" value="{{ old('biaya_lainnya', $invoice->biaya_lainnya ?? '') ? number_format(old('biaya_lainnya', $invoice->biaya_lainnya), 0, ',', '.') : '' }}" />
+                                            <input type="hidden" name="biaya_lainnya" id="biaya-lainnya" value="{{ old('biaya_lainnya', $invoice->biaya_lainnya ?? '') }}"/>
                                         </div>
                                     </div>
                                     <div>
@@ -328,18 +336,21 @@
                 const harga = parseFloat(hargaRawEl?.value || 0);
                 total += (qty * harga);
             });
-            // Tambahkan ongkos kirim, kurangi diskon
+            // Tambahkan ongkos kirim dan biaya lainnya, kurangi diskon
             const ongkirVal = document.getElementById('ongkos-kirim')?.value;
+            const biayaLainnyaVal = document.getElementById('biaya-lainnya')?.value;
             const diskonVal = document.getElementById('diskon')?.value;
             const ongkir = ongkirVal ? parseInt(ongkirVal, 10) : 0;
+            const biayaLainnya = biayaLainnyaVal ? parseInt(biayaLainnyaVal, 10) : 0;
             const diskon = diskonVal ? parseInt(diskonVal, 10) : 0;
             if (!isNaN(ongkir) && ongkirVal !== '') total += ongkir;
+            if (!isNaN(biayaLainnya) && biayaLainnyaVal !== '') total += biayaLainnya;
             if (!isNaN(diskon) && diskonVal !== '') total -= diskon;
             if (total < 0) total = 0;
             grandEl.textContent = 'Rp ' + new Intl.NumberFormat('id-ID').format(total);
         }
 
-        // Format rupiah untuk ongkir & diskon
+        // Format rupiah untuk biaya tambahan & diskon
         function handleRupiahInput(displayId, hiddenId) {
             const display = document.getElementById(displayId);
             const hidden = document.getElementById(hiddenId);
@@ -368,6 +379,7 @@
         }
 
         handleRupiahInput('ongkos-kirim-display', 'ongkos-kirim');
+        handleRupiahInput('biaya-lainnya-display', 'biaya-lainnya');
         handleRupiahInput('diskon-display', 'diskon');
 
         // Handle file input for bukti pembayaran

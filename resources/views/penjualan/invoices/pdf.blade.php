@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice {{ $invoice->invoice_number }} - Jogja</title>
+    <title>Invoice {{ $invoice->invoice_number }}</title>
     <style>
         * {
             margin: 0;
@@ -434,6 +434,11 @@
                 <span class="summary-label">Ongkos Kirim:</span>
                 <span class="summary-value">Rp
                     {{ number_format($invoice->ongkos_kirim ?? 0, 0, ',', '.') }}</span>
+            </div>
+            <div class="summary-row">
+                <span class="summary-label">Biaya Lainnya:</span>
+                <span class="summary-value">Rp
+                    {{ number_format($invoice->biaya_lainnya ?? 0, 0, ',', '.') }}</span>
             </div>
             <div class="summary-row">
                 <span class="summary-label">Diskon:</span>

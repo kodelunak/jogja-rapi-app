@@ -43,6 +43,7 @@ class UpdateInvoiceRequest extends FormRequest
             'status_setor' => ['nullable', 'in:belum,sudah'],
             'metode_pembayaran' => ['nullable', 'in:tunai,transfer,qris'],
             'ongkos_kirim' => ['nullable', 'string'],
+            'biaya_lainnya' => ['nullable', 'string'],
             'diskon' => ['nullable', 'string'],
             'bukti_setor' => ['nullable', 'image', 'max:5120'],
             'alasan_cancel' => ['nullable', 'string'],
