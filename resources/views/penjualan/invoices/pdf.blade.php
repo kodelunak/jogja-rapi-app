@@ -436,6 +436,11 @@
                     {{ number_format($invoice->ongkos_kirim ?? 0, 0, ',', '.') }}</span>
             </div>
             <div class="summary-row">
+                <span class="summary-label">Biaya Lainnya:</span>
+                <span class="summary-value">Rp
+                    {{ number_format($invoice->biaya_lainnya ?? 0, 0, ',', '.') }}</span>
+            </div>
+            <div class="summary-row">
                 <span class="summary-label">Diskon:</span>
                 <span class="summary-value">Rp
                     {{ number_format($invoice->diskon ?? 0, 0, ',', '.') }}</span>

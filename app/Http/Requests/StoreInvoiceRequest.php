@@ -44,6 +44,7 @@ class StoreInvoiceRequest extends FormRequest
             // Kolom tambahan dari form
             'metode_pembayaran' => ['nullable', 'in:tunai,transfer,qris'],
             'ongkos_kirim' => ['nullable', 'string'], // dikirim sebagai angka string; diparse di controller
+            'biaya_lainnya' => ['nullable', 'string'], // dikirim sebagai angka string; diparse di controller
             'diskon' => ['nullable', 'string'], // dikirim sebagai angka string; diparse di controller
             'cicilan_jumlah_bayar' => ['nullable', 'numeric', 'min:1'],
             'cicilan_tanggal_bayar' => ['nullable', 'date'],

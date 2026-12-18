@@ -129,6 +129,15 @@
 
                                 <tr>
                                     <td colspan="3" class="px-4 py-2 border text-right font-semibold">
+                                        Biaya Lainnya <span class="text-xs text-gray-500">(+)</span>
+                                    </td>
+                                    <td class="px-4 py-2 border font-semibold text-green-600">
+                                        + Rp {{ number_format($invoice->biaya_lainnya ?? 0, 0, ',', '.') }}
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td colspan="3" class="px-4 py-2 border text-right font-semibold">
                                         Diskon <span class="text-xs text-gray-500">(−)</span>
                                     </td>
                                     <td class="px-4 py-2 border font-semibold text-red-600">

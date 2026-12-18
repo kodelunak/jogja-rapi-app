@@ -14,6 +14,7 @@ class Invoice extends Model
         'tanggal_jatuh_tempo',
         'tanggal_setor',
         'ongkos_kirim',
+        'biaya_lainnya',
         'diskon',
         'grand_total',
         'metode_pembayaran',

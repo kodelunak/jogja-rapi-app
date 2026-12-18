@@ -117,11 +117,12 @@ class InvoiceController extends Controller
 
         // Normalisasi input tambahan dari form
         $ongkir = (int) preg_replace('/\D/', '', (string) ($request->input('ongkos_kirim') ?? 0));
+        $biayaLainnya = (int) preg_replace('/\D/', '', (string) ($request->input('biaya_lainnya') ?? 0));
         $diskon = (int) preg_replace('/\D/', '', (string) ($request->input('diskon') ?? 0));
         $metodePembayaran = $request->input('metode_pembayaran');
 
         $totalItem = collect($data['items'])->sum(fn ($item) => (int) $item['quantity'] * (float) $item['harga']);
-        $grandTotalInput = max(0, (float) $totalItem + (float) $ongkir - (float) $diskon);
+        $grandTotalInput = max(0, (float) $totalItem + (float) $ongkir + (float) $biayaLainnya - (float) $diskon);
         if (($data['status_pembayaran'] ?? 'unpaid') === 'unpaid'
             && (float) ($data['cicilan_jumlah_bayar'] ?? 0) > $grandTotalInput) {
             return back()->withErrors([
@@ -129,7 +130,7 @@ class InvoiceController extends Controller
             ])->withInput();
         }
 
-        return DB::transaction(function () use ($data, $request, $ongkir, $diskon, $metodePembayaran) {
+        return DB::transaction(function () use ($data, $request, $ongkir, $biayaLainnya, $diskon, $metodePembayaran) {
             // Tentukan customer_id
             $customerId = null;
             if (($data['customer_type'] ?? 'existing') === 'new') {
@@ -165,6 +166,7 @@ class InvoiceController extends Controller
                 $invoice->metode_pembayaran = $metodePembayaran;
             }
             $invoice->ongkos_kirim = $ongkir;
+            $invoice->biaya_lainnya = $biayaLainnya;
             $invoice->diskon = $diskon;
             $invoice->save();
 
@@ -183,8 +185,8 @@ class InvoiceController extends Controller
                 ]);
             }
 
-            // Terapkan ongkos kirim (+) dan diskon (-) ke grand total
-            $grandTotal = max(0, (float) $grandTotal + (float) $ongkir - (float) $diskon);
+            // Terapkan ongkos kirim dan biaya lainnya (+), serta diskon (-), ke grand total
+            $grandTotal = max(0, (float) $grandTotal + (float) $ongkir + (float) $biayaLainnya - (float) $diskon);
             $invoice->update(['grand_total' => $grandTotal]);
 
             // Seluruh penerimaan customer dicatat sebagai riwayat pembayaran.
@@ -295,6 +297,7 @@ class InvoiceController extends Controller
         ]);
 
         $ongkir = (int) preg_replace('/\D/', '', (string) ($request->input('ongkos_kirim') ?? 0));
+        $biayaLainnya = (int) preg_replace('/\D/', '', (string) ($request->input('biaya_lainnya') ?? 0));
         $diskon = (int) preg_replace('/\D/', '', (string) ($request->input('diskon') ?? 0));
         $metodePembayaran = $request->input('metode_pembayaran');
 
@@ -307,7 +310,7 @@ class InvoiceController extends Controller
             $buktiSetorPath = $request->file('bukti_setor')->store('setor', 'public');
         }
 
-        return DB::transaction(function () use ($request, $invoice, $data, $ongkir, $diskon, $metodePembayaran, $buktiSetorPath, $wasPaid, $oldCustomerId, $oldGrandTotal, $oldValues) {
+        return DB::transaction(function () use ($request, $invoice, $data, $ongkir, $biayaLainnya, $diskon, $metodePembayaran, $buktiSetorPath, $wasPaid, $oldCustomerId, $oldGrandTotal, $oldValues) {
 
             $customerId = null;
             if (($data['customer_type'] ?? 'existing') === 'new') {
@@ -359,6 +362,7 @@ class InvoiceController extends Controller
                 $invoice->metode_pembayaran = $metodePembayaran;
             }
             $invoice->ongkos_kirim = $ongkir;
+            $invoice->biaya_lainnya = $biayaLainnya;
             $invoice->diskon = $diskon;
             $invoice->save();
 
@@ -384,8 +388,8 @@ class InvoiceController extends Controller
                 }
             }
 
-            // Terapkan ongkos kirim (+) dan diskon (-) ke grand total
-            $grandTotal = max(0, (float) $grandTotal + (float) $ongkir - (float) $diskon);
+            // Terapkan ongkos kirim dan biaya lainnya (+), serta diskon (-), ke grand total
+            $grandTotal = max(0, (float) $grandTotal + (float) $ongkir + (float) $biayaLainnya - (float) $diskon);
             $invoice->update(['grand_total' => $grandTotal]);
 
             // Update surat jalan jika invoice dibatalkan
